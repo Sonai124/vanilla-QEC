@@ -1,0 +1,16 @@
+LICENSE
+README.md
+pyproject.toml
+src/vanilla_qec/__init__.py
+src/vanilla_qec/cli.py
+src/vanilla_qec/experiments.py
+src/vanilla_qec/qubo.py
+src/vanilla_qec/repetition.py
+src/vanilla_qec/solvers.py
+src/vanilla_qec.egg-info/PKG-INFO
+src/vanilla_qec.egg-info/SOURCES.txt
+src/vanilla_qec.egg-info/dependency_links.txt
+src/vanilla_qec.egg-info/entry_points.txt
+src/vanilla_qec.egg-info/requires.txt
+src/vanilla_qec.egg-info/top_level.txt
+tests/test_repetition.py
