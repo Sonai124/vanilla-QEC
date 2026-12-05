@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+
 import numpy as np
 from qiskit_optimization import QuadraticProgram
 
@@ -12,14 +14,21 @@ def build_repetition_decode_qubo(syndrome: np.ndarray, p: float = 0.05, lam: flo
     Checks: syndrome[k] = e_k XOR e_{k+1}
 
     Objective (minimize):
-      - a weight term that prefers small-weight error patterns (approx ML)
-      - penalty terms that enforce syndrome consistency
+      - a negative log-likelihood term for the error pattern
+      - penalty terms for syndrome mismatches
+
+    The bit-flip probability p is in [0, 1]. At either endpoint, the noise
+    produces a zero syndrome and a single possible error pattern. A finite
+    signed weight favors that pattern in the QUBO.
 
     Uses XOR identity for binary variables:
         XOR(e_i,e_j) = e_i + e_j - 2 e_i e_j
 
     Enforcing XOR == s can be done via a squared penalty; constants are dropped.
     """
+    if not 0.0 <= p <= 1.0:
+        raise ValueError("p must be in [0,1]")
+
     s = np.asarray(syndrome, dtype=int)
     n = int(s.size) + 1
 
@@ -27,11 +36,12 @@ def build_repetition_decode_qubo(syndrome: np.ndarray, p: float = 0.05, lam: flo
     for i in range(n):
         qp.binary_var(name=f"e{i}")
 
-    # Approx ML weight (negative log-likelihood up to constants)
-    if p <= 0.0 or p >= 0.5:
+    if p == 0.0:
         weight = 1.0
+    elif p == 1.0:
+        weight = -1.0
     else:
-        weight = float(np.log((1.0 - p) / p))
+        weight = math.log1p(-p) - math.log(p)
 
     linear = {f"e{i}": weight for i in range(n)}
     quadratic: dict[tuple[str, str], float] = {}
